@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" manifest="cache.appcache">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>andreynbn321 | PS4 JB</title>
+    <style>
+      :root{color-scheme:dark;--bg:#030817;--bg2:#071735;--panel:rgba(8,22,52,.72);--line:rgba(91,173,255,.24);--blue:#4da8ff;--cyan:#7ed7ff;--muted:#91a8c7;--text:#edf7ff;--red:#ff7185;--shadow:0 24px 90px rgba(0,0,0,.45)}
+      *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+      html,body{min-height:100%;background:radial-gradient(ellipse at 50% 15%,#123c78 0%,#081a3a 35%,#030817 78%);color:var(--text);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow:hidden}
+      body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;background:linear-gradient(115deg,transparent 0%,rgba(77,168,255,.05) 45%,transparent 70%),linear-gradient(transparent 96%,rgba(126,215,255,.07) 100%);background-size:100% 100%,100% 5px}
+      body:after{content:"";position:fixed;width:520px;height:520px;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid rgba(126,215,255,.07);border-radius:50%;box-shadow:0 0 0 50px rgba(126,215,255,.02),0 0 0 100px rgba(126,215,255,.015);pointer-events:none}
+      #brand{position:relative;z-index:2;display:flex;align-items:center;gap:13px;padding:21px 30px;border-bottom:1px solid rgba(126,215,255,.15);font-size:12px;letter-spacing:.2em;font-weight:900;color:var(--text);text-transform:uppercase;background:rgba(3,8,23,.28);backdrop-filter:blur(14px)}
+      #brand:before{content:"A";display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--blue);border-radius:13px;color:var(--cyan);font-size:14px;letter-spacing:0;box-shadow:0 0 26px rgba(77,168,255,.3),inset 0 0 18px rgba(77,168,255,.12)}
+      #brand:after{content:"PS4  •  JB";margin-left:auto;color:var(--cyan);font-size:9px;letter-spacing:.2em;font-weight:800}
+      #brand span{color:var(--muted)!important}
+      #wrap{position:relative;z-index:1;padding:0}
+      #spin{position:fixed;top:calc(50% - 13px);left:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border:3px solid rgba(77,168,255,.18);border-top-color:var(--cyan);border-right-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;filter:drop-shadow(0 0 14px rgba(77,168,255,.45))}
+      #spin:after{content:"";position:absolute;inset:12px;border:1px solid rgba(126,215,255,.3);border-radius:50%}
+      #spin:before{content:"";position:absolute;inset:25px;background:var(--cyan);border-radius:50%;box-shadow:0 0 16px var(--cyan)}
+      @keyframes spin{to{transform:rotate(360deg)}}
+      #msg{position:fixed;z-index:2;top:calc(50% + 64px);left:8%;right:8%;text-align:center;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);display:none}
+      #success{position:fixed;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);display:none;flex-direction:column;align-items:center;gap:15px;text-align:center;padding:34px 38px;width:min(90%,460px);border:1px solid var(--line);border-radius:28px;background:var(--panel);backdrop-filter:blur(22px);box-shadow:var(--shadow)}
+      #success:after{content:"READY";font-size:9px;letter-spacing:.28em;color:var(--muted)}
+      #success-check{width:78px;height:78px;border-radius:25px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(77,168,255,.38);animation:popIn .4s cubic-bezier(.175,.885,.32,1.275) both}
+      #success-check svg{width:40px;height:40px;stroke:#031129;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+      #success-check svg polyline{stroke-dasharray:50;stroke-dashoffset:50;animation:drawCheck .35s ease .3s forwards}
+      #success-label{font-size:clamp(18px,4vw,25px);font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:var(--cyan)}
+      #success-sub{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+      @keyframes popIn{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+      @keyframes drawCheck{to{stroke-dashoffset:0}}
+      #state,#out{display:none}
+      body.log #spin,body.fail #spin,body.log #success{display:none}
+      body.done #success{display:flex}
+      body.fail #msg{display:block}
+      body.log #wrap{position:relative;z-index:1;padding:26px;max-width:1120px;margin:0 auto}
+      body.log #state{display:block;padding:17px 20px;margin-bottom:14px;border:1px solid var(--line);border-radius:16px;background:rgba(8,22,52,.72);backdrop-filter:blur(15px);font-size:13px;font-weight:800;letter-spacing:.1em;color:var(--cyan);box-shadow:0 12px 40px rgba(0,0,0,.22)}
+      body.log #out{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;background:rgba(2,8,23,.86);border:1px solid var(--line);border-radius:18px;padding:19px;height:calc(100vh - 132px);overflow:auto;color:#d0e7ff;box-shadow:var(--shadow)}
+      .ok{color:var(--cyan)}.bad{color:var(--red)}.warn{color:#ffd36a}code{color:#fff;background:#123363;padding:2px 6px;border-radius:5px}
+      @media(max-width:520px){#brand{padding:16px 18px;font-size:10px;letter-spacing:.12em}#brand:after{font-size:8px}#brand:before{width:36px;height:36px}body.log #wrap{padding:14px}body.log #out{height:calc(100vh - 108px);padding:14px}}
+      @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+    </style>
+  <body>
+    <div id="brand">andreynbn321 <span> / PS4 JB</span></div>
+
+    <div id="spin" aria-label="Se încarcă"></div>
+    <div id="msg">Restart your console</div>
+
+    <div id="success">
+      <div id="success-check">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <polyline points="4,13 9,18 20,7" />
+        </svg>
+      </div>
+      <div id="success-label">GoldHEN Loaded</div>
+      <div id="success-sub">andreynbn321  •  PS4 JB</div>
+    </div>
+
+    <div id="wrap"><div id="state"></div><div id="out"></div></div>
+
+    <script>
+      var rawQuery = location.search || location.hash.slice(1);
+      var urlParams = new URLSearchParams(rawQuery);
+      var payload = urlParams.get("payload");
+      if (payload === "hen" || payload === "goldhen") window.selectedPayload = payload;
+
+      /* On 14.04, core.js reads `slots` at module-import time and chain_afunix.js
+         expects h1=1, repl=1, verbose=1, slots=5000000, primattempts=3 (from
+         saudid0s/1404hen). Inject them before ./js/jb.js loads, staying in the
+         hash when location.search is empty so cache.appcache keeps matching.
+         Also supports an opt-in ?webhook=https://discord.com/api/webhooks/...
+         (and optional &webhook_ck=1) parameter for capturing the full 14.04 log. */
+      var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+      if (fwMatch) {
+        var fwMinor = parseInt(fwMatch[2], 16).toString(16);
+        if (fwMinor.length < 2) fwMinor = "0" + fwMinor;
+        if (fwMatch[1] + "." + fwMinor === "14.04") {
+          var whParam = urlParams.get("webhook");
+          var whCk = urlParams.get("webhook_ck") === "1";
+          if (!whParam && location.search && location.hash) {
+            try {
+              var hp = new URLSearchParams(location.hash.slice(1));
+              whParam = hp.get("webhook");
+              if (!whCk) whCk = hp.get("webhook_ck") === "1";
+            } catch (e) {}
+          }
+          var whRe = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+(?:\?thread_id=\d+)?$/;
+          if (whParam && whRe.test(whParam)) {
+            (function (whUrl) {
+              window.__gr1404WebhookCk = whCk;
+              window.__grSendWebhook = function (content, fileText, fileName, sync) {
+                var text = String(content || "PS4 14.04 log").slice(0, 1950);
+                var fd = null;
+                try {
+                  fd = new FormData();
+                  fd.append("payload_json", JSON.stringify({ content: text }));
+                  if (fileText != null && fileText !== "") {
+                    fd.append(
+                      "files[0]",
+                      new Blob([String(fileText)], { type: "text/plain" }),
+                      fileName || "ps4-1404-log.txt"
+                    );
+                  }
+                } catch (e) { fd = null; }
+                if (!fd) return sync ? undefined : Promise.resolve(false);
+                if (sync) {
+                  try {
+                    var sx = new XMLHttpRequest();
+                    sx.open("POST", whUrl, false);
+                    sx.send(fd);
+                  } catch (e) {}
+                  return;
+                }
+                return new Promise(function (resolve) {
+                  var done = false;
+                  var finish = function (ok) {
+                    if (done) return;
+                    done = true;
+                    resolve(ok);
+                  };
+                  var timer = setTimeout(function () { finish(false); }, 5000);
+                  if (typeof fetch === "function") {
+                    try {
+                      fetch(whUrl, { method: "POST", mode: "no-cors", body: fd })
+                        .then(function () { clearTimeout(timer); finish(true); })
+                        .catch(function () { clearTimeout(timer); finish(false); });
+                      return;
+                    } catch (e) {}
+                  }
+                  try {
+                    var ax = new XMLHttpRequest();
+                    ax.open("POST", whUrl, true);
+                    ax.timeout = 5000;
+                    ax.onloadend = function () { clearTimeout(timer); finish(true); };
+                    ax.onerror = function () { clearTimeout(timer); finish(false); };
+                    ax.ontimeout = function () { clearTimeout(timer); finish(false); };
+                    ax.send(fd);
+                  } catch (e) {
+                    clearTimeout(timer);
+                    finish(false);
+                  }
+                });
+              };
+            })(whParam);
+          }
+
+          var origParams = new URLSearchParams(rawQuery);
+          origParams.delete("webhook");
+          origParams.delete("webhook_ck");
+          var origQs = origParams.toString();
+          var origUrl = location.pathname + (origQs ? ((location.search ? "?" : "#") + origQs) : "");
+
+          var q1404 = new URLSearchParams(rawQuery);
+          q1404.delete("webhook");
+          q1404.delete("webhook_ck");
+          if (!q1404.has("h1")) q1404.set("h1", "1");
+          if (!q1404.has("repl")) q1404.set("repl", "1");
+          if (!q1404.has("verbose")) q1404.set("verbose", "1");
+          if (!q1404.has("slots")) q1404.set("slots", "5000000");
+          if (!q1404.has("primattempts")) q1404.set("primattempts", "3");
+          var qs1404 = q1404.toString();
+          window.__gr1404Query = qs1404;
+          try {
+            history.replaceState(
+              null,
+              "",
+              location.pathname + (location.search ? "?" : "#") + qs1404
+            );
+          } catch (e) {
+            window.__gr1404ReplaceErr = String((e && e.message) || e);
+          }
+          if (location.search.indexOf("slots=") < 0 && location.hash.indexOf("slots=") < 0) {
+            try { location.hash = qs1404; } catch (e) {}
+          }
+          window.__cleanBar = function () {
+            try { history.replaceState(null, "", origUrl); } catch (e) {}
+          };
+        }
+      }
+
+      function loaderError() {
+        document.body.className = "fail";
+        var m = "Loader files unavailable. Reconnect Wi-Fi and reload index.html to refresh the cache.";
+        document.getElementById("msg").textContent = m;
+        if (typeof window.__grSendWebhook === "function") {
+          try {
+            window.__grSendWebhook(
+              "PS4 14.04 | FAIL | loaderError (./js/jb.js failed to load)",
+              "UA: " + navigator.userAgent + "\nError: " + m,
+              "ps4-1404-loader-error.txt",
+              false
+            );
+          } catch (e) {}
+        }
+      }
+    </script>
+    <script type="module" src="./js/jb.js" onerror="loaderError()"></script>
+  </body>
+</html>
