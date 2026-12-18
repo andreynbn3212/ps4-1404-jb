@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101318">
+  <meta name="description" content="Consolă de diagnostic PS4 14.04 în mod demonstrativ.">
+  <title>PS4 14.04 ONLY — Diagnostic</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101318;--panel:#151a20;--line:#252c34;--text:#c7cbd2;--muted:#8d949e;--green:#73d39c;--amber:#dfc378;--blue:#8eb8e8}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.5 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+    header{height:52px;display:grid;place-items:center;border-bottom:1px solid var(--line);font-size:20px;font-weight:700;letter-spacing:.08em}
+    .meter{padding:9px 10px;border-bottom:1px solid var(--line);color:var(--green);font-size:14px;overflow-wrap:anywhere}
+    main{max-width:980px;margin:0 auto}
+    h1{font:700 clamp(20px,4vw,30px)/1.3 system-ui,sans-serif;color:var(--amber);margin:24px 0 14px;padding:0 10px}
+    .notice{margin:0 10px 14px;padding:10px 12px;border:1px solid #66572c;background:#211e16;color:#f0d992;font:14px/1.5 system-ui,sans-serif}
+    .console{min-height:260px;padding:14px 10px;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+    .line{margin:0 0 2px}
+    .label{color:var(--blue)}
+    .ok{color:var(--green)}
+    .warn{color:var(--amber)}
+    .controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 10px;border-top:1px solid var(--line)}
+    button{min-height:44px;padding:9px 16px;border:1px solid #3c4652;border-radius:4px;background:#202731;color:var(--text);font:700 14px ui-monospace,monospace;cursor:pointer}
+    button:hover,button:focus-visible{border-color:var(--blue);outline:2px solid #8eb8e855}
+    .hint{color:var(--muted);font-size:12px}
+    footer{padding:14px 10px;color:var(--muted);font:12px/1.5 system-ui,sans-serif}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <header>PS4 14.04 ONLY · diagnostic console</header>
+  <div class="meter" id="browserSummary">browser status: se verifică…</div>
+  <main>
+    <h1 id="modeTitle">Consolă închisă</h1>
+    <div class="notice">
+      Mod demonstrativ: pagina nu rulează exploit, nu injectează payload și nu poate confirma activarea GoldHEN.
+      Firmware-ul afișat este doar profilul selectat, nu o citire a consolei.
+    </div>
+    <section class="console" id="console" aria-live="polite" hidden></section>
+    <div class="controls">
+      <button id="openConsole" type="button">X — Deschide consola</button>
+      <button id="closeConsole" type="button" hidden>Închide consola</button>
+      <span class="hint">Butonul afișează doar informații de diagnostic.</span>
+    </div>
+    <footer>
+      User-agent-ul poate sugera tipul browserului, dar nu identifică sigur modelul sau firmware-ul PS4.
+      Pentru versiune, verifică manual Settings → System → System Information.
+    </footer>
+  </main>
+  <script>
+    (() => {
+      const consolePanel = document.getElementById("console");
+      const modeTitle = document.getElementById("modeTitle");
+      const openButton = document.getElementById("openConsole");
+      const closeButton = document.getElementById("closeConsole");
+      const userAgent = navigator.userAgent || "indisponibil";
+      const possiblePs4 = /PlayStation 4|PS4/i.test(userAgent);
+
+      document.getElementById("browserSummary").textContent =
+        possiblePs4 ? "browser status: posibil PlayStation; firmware necunoscut" :
+          "browser status: browser non-PS4; firmware necunoscut";
+
+      function addLine(label, value, className = "") {
+        const line = document.createElement("p");
+        line.className = "line " + className;
+        const key = document.createElement("span");
+        key.className = "label";
+        key.textContent = label + " ";
+        line.append(key, document.createTextNode(value));
+        consolePanel.append(line);
+      }
+
+      function openDiagnostics() {
+        consolePanel.replaceChildren();
+        modeTitle.textContent = "Diagnostic — profil 14.04 (neverificat)";
+        addLine("FW", "necunoscut — browserul nu poate citi versiunea reală a consolei", "warn");
+        addLine("PROFILE", "14.04 ONLY — profilul paginii; nu reprezintă detecție");
+        addLine("BROWSER", userAgent);
+        addLine("WEBKIT", "versiunea și starea exploitului nu pot fi verificate de această pagină");
+        addLine("GOLDHEN", "stare necunoscută — verifică meniul consolei");
+        addLine("MODE", "diagnostic vizual; nicio injecție sau modificare de sistem efectuată", "ok");
+        consolePanel.hidden = false;
+        openButton.hidden = true;
+        closeButton.hidden = false;
+      }
+
+      function closeDiagnostics() {
+        consolePanel.hidden = true;
+        openButton.hidden = false;
+        closeButton.hidden = true;
+        modeTitle.textContent = "Consolă închisă";
+      }
+
+      openButton.addEventListener("click", openDiagnostics);
+      closeButton.addEventListener("click", closeDiagnostics);
+      document.addEventListener("keydown", (event) => {
+        if (event.key.toLowerCase() === "x" && !event.repeat && !event.target.matches("input, textarea")) {
+          if (consolePanel.hidden) openDiagnostics();
+          else closeDiagnostics();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
