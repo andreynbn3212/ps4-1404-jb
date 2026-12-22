@@ -17,4 +17,4 @@ A blue-themed web interface for a PS4 jailbreak loader, with support for PS4 fir
 The main target firmware is:
 
 ```text
-PS4 14.04 14.05
+PS4 14.02 14.04 14.05
